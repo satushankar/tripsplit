@@ -1,10 +1,11 @@
 import { lazy, Suspense, useState, type FormEvent } from 'react'
 import { toast } from 'sonner'
-import { Button, Empty, Field, Input, Select, Sheet, Skeleton } from './ui'
+import { ChevronDown, ChevronUp, Map as MapIcon, Pencil, Sparkles, Trash2 } from 'lucide-react'
+import { Button, Card, CtaButton, Empty, Field, IconCircle, Input, PillButton, Select, Sheet, Skeleton } from './ui'
 import { errText, myName, supabase } from '../lib/supabase'
 import { fromLocalInput, geocode, shortDate, toLocalInput, updateRow } from '../lib/rows'
 import { log } from '../lib/useTrip'
-import { MODES, type Mode, type Stop } from '../lib/types'
+import { MODES, modeOf, type Mode, type Stop } from '../lib/types'
 import type { TabProps } from '../lib/tabProps'
 import Tips from './Tips'
 
@@ -57,57 +58,58 @@ export default function RouteTab({ trip, stops, reload }: TabProps) {
 
   const setMode = (s: Stop, mode: Mode) => updateRow('stops', s, { mode_from_prev: mode }, reload)
 
-  if (!stops.length) return <Empty icon="🗺️" title="No stops yet" text="Add where the trip starts."
+  if (!stops.length) return <Empty icon={MapIcon} title="No stops yet" text="Add where the trip starts."
     action={editable && <Button onClick={() => setDraft({ position: 1, withMode: false })}>Add first stop</Button>} />
 
   return <div className="space-y-4">
-    <Suspense fallback={<Skeleton className="h-56" />}><RouteMap stops={stops} /></Suspense>
+    <Card className="!p-2"><Suspense fallback={<Skeleton className="h-56" />}><RouteMap stops={stops} /></Suspense></Card>
 
     <ol className="relative">
       {stops.map((s, i) => <li key={s.id}>
-        {i > 0 && <div className="flex items-center gap-2 pl-4 py-1">
-          <span className="w-px self-stretch bg-line ml-[3px] mr-4" />
+        {i > 0 && <div className="flex items-center gap-2 pl-5 py-1.5">
+          <span className="w-0.5 h-12 rounded-full bg-ink/10 mr-3" />
+          <IconCircle icon={modeOf(s.mode_from_prev).icon} color={modeOf(s.mode_from_prev).color} size={32} />
           <Select aria-label={`Travel mode ${stops[i - 1].name} to ${s.name}`} value={s.mode_from_prev ?? 'car'} disabled={!editable}
-            onChange={e => setMode(s, e.target.value as Mode)} className="!h-9 !w-auto !rounded-full !text-sm">
-            {MODES.map(m => <option key={m.id} value={m.id}>{m.icon} {m.label}</option>)}
+            onChange={e => setMode(s, e.target.value as Mode)} className="!h-9 !w-auto !rounded-full !text-sm !bg-card shadow-soft !pr-3">
+            {MODES.map(m => <option key={m.id} value={m.id}>{m.label}</option>)}
           </Select>
-          {editable && <button onClick={() => setDraft({ position: posBetween(i - 1), withMode: true })} className="text-xs font-semibold text-accent hover:underline">＋ stop here</button>}
+          {editable && <button onClick={() => setDraft({ position: posBetween(i - 1), withMode: true })} className="text-xs font-medium rounded-full bg-accent px-3 h-8 active:scale-95 transition">+ Stop here</button>}
         </div>}
-        <div className="flex gap-3 rounded-2xl bg-card border border-line p-3">
-          <span className={`mt-1 size-3.5 shrink-0 rounded-full border-[3px] ${i === 0 || i === stops.length - 1 ? 'border-accent' : 'border-ink'}`} />
+        <div className="flex gap-3 rounded-[18px] bg-card p-4 shadow-soft">
+          <span className={`mt-1.5 size-3.5 shrink-0 rounded-full border-[3px] ${i === 0 || i === stops.length - 1 ? 'border-ink bg-accent' : 'border-ink'}`} />
           <div className="min-w-0 flex-1">
-            <p className="font-semibold">{s.name}</p>
+            <p className="text-[15px] font-medium">{s.name}</p>
             <p className="text-xs text-muted">
               {s.arrive_at && `Arrive ${shortDate(s.arrive_at)}`}{s.arrive_at && s.depart_at && ' · '}{s.depart_at && `Leave ${shortDate(s.depart_at)}`}
               {s.arrive_at && s.depart_at && ` · ${stay(s.arrive_at, s.depart_at)}`}
             </p>
-            {s.notes && <p className="text-sm mt-1">{s.notes}</p>}
+            {s.notes && <p className="text-sm mt-1 text-ink/80">{s.notes}</p>}
             <div className="flex flex-wrap gap-1 mt-2 -ml-2">
-              <Button variant="ghost" className="!h-8 !px-2 text-xs" onClick={() => setTipsFor(s)}>✨ Tips</Button>
+              <Button variant="ghost" className="!h-8 !px-2 text-xs" onClick={() => setTipsFor(s)}><Sparkles size={14} strokeWidth={1.75} /> Tips</Button>
               {editable && <>
-                <Button variant="ghost" className="!h-8 !px-2 text-xs" onClick={() => setDraft({ stop: s, position: s.position, withMode: i > 0 })}>Edit</Button>
-                <Button variant="ghost" className="!h-8 !px-2 text-xs" disabled={i === 0} onClick={() => move(i, -1)} aria-label={`Move ${s.name} up`}>↑</Button>
-                <Button variant="ghost" className="!h-8 !px-2 text-xs" disabled={i === stops.length - 1} onClick={() => move(i, 1)} aria-label={`Move ${s.name} down`}>↓</Button>
-                <Button variant="danger" className="!h-8 !px-2 text-xs" onClick={() => remove(s)}>Remove</Button>
+                <Button variant="ghost" className="!h-8 !px-2 text-xs" onClick={() => setDraft({ stop: s, position: s.position, withMode: i > 0 })}><Pencil size={14} strokeWidth={1.75} /> Edit</Button>
+                <Button variant="ghost" className="!h-8 !px-2 text-xs" disabled={i === 0} onClick={() => move(i, -1)} aria-label={`Move ${s.name} up`}><ChevronUp size={16} strokeWidth={1.75} /></Button>
+                <Button variant="ghost" className="!h-8 !px-2 text-xs" disabled={i === stops.length - 1} onClick={() => move(i, 1)} aria-label={`Move ${s.name} down`}><ChevronDown size={16} strokeWidth={1.75} /></Button>
+                <Button variant="danger" className="!h-8 !px-2 text-xs" onClick={() => remove(s)} aria-label={`Remove ${s.name}`}><Trash2 size={14} strokeWidth={1.75} /></Button>
               </>}
             </div>
           </div>
         </div>
       </li>)}
     </ol>
-    {editable && <Button variant="soft" className="w-full" onClick={() => setDraft({ position: posBetween(stops.length - 1), withMode: true })}>＋ Add stop at the end</Button>}
+    {editable && <div className="flex justify-center"><PillButton onClick={() => setDraft({ position: posBetween(stops.length - 1), withMode: true })}>Add stop at the end</PillButton></div>}
 
     <Sheet open={!!draft} onClose={() => setDraft(null)} title={draft?.stop ? 'Edit stop' : 'Add stop'}>
       {draft && <form onSubmit={save} className="space-y-3">
         <Field label="Place"><Input name="name" required defaultValue={draft.stop?.name} placeholder="Ajmer" autoFocus maxLength={80} /></Field>
         {draft.withMode && <Field label="How you get here"><Select name="mode" defaultValue={draft.stop?.mode_from_prev ?? 'car'}>
-          {MODES.map(m => <option key={m.id} value={m.id}>{m.icon} {m.label}</option>)}</Select></Field>}
+          {MODES.map(m => <option key={m.id} value={m.id}>{m.label}</option>)}</Select></Field>}
         <div className="grid grid-cols-2 gap-3">
           <Field label="Arrive"><Input name="arrive" type="datetime-local" defaultValue={toLocalInput(draft.stop?.arrive_at ?? null)} /></Field>
           <Field label="Leave"><Input name="depart" type="datetime-local" defaultValue={toLocalInput(draft.stop?.depart_at ?? null)} /></Field>
         </div>
         <Field label="Notes"><Input name="notes" defaultValue={draft.stop?.notes ?? ''} placeholder="Hotel, tickets, plans…" /></Field>
-        <Button className="w-full">Save stop</Button>
+        <CtaButton>Save stop</CtaButton>
       </form>}
     </Sheet>
     <Tips stop={tipsFor} next={tipsFor && stops[stops.indexOf(tipsFor) + 1]} onClose={() => setTipsFor(null)} />

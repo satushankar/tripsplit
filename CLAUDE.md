@@ -15,6 +15,7 @@ Group trip planner + expense splitter. Vite + React + TS, Tailwind v4, Supabase 
 - Travel mode lives on the destination stop (`mode_from_prev`).
 - Secrets: `GEMINI_API_KEY` only in `api/` (server). Client gets only `VITE_` public keys. Never commit `.env*` (except `.env.example`).
 - Gemini / Nominatim failures must never break a page.
+- UI follows `DESIGN.md` exactly. No colour, radius or font outside it. Build from primitives in `src/components/ui.tsx`.
 - Mobile first (375px). Every list: loading, empty, error state.
 - No new dependency for something < 20 lines.
 

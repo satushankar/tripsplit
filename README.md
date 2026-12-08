@@ -5,9 +5,13 @@ Built solo for **GDG IIT Patna × Hack2Skill**.
 
 **Live:** https://tripsplit-nu-ten.vercel.app — tap **✨ Try demo** to load the Rajasthan sample trip from the problem statement.
 
-| Route | Balances | Summary |
+| Home | Route | Expenses |
 |---|---|---|
-| ![Route](docs/route.png) | ![Balances](docs/bal.png) | ![Summary](docs/sum.png) |
+| ![Home](docs/home.png) | ![Route](docs/route.png) | ![Expenses](docs/exp.png) |
+| **Add expense** | **Balances** | **Summary** |
+| ![Add expense](docs/sheet.png) | ![Balances](docs/bal.png) | ![Summary](docs/sum.png) |
+
+Design system: [`DESIGN.md`](DESIGN.md) (Poppins, sunflower yellow, pastel icon circles; inspired by a Splitwise redesign concept on Dribbble).
 
 ## Features (core)
 - **Trips:** name, origin, destination, dates, base currency. Invite by link or 6-letter join code.
@@ -60,7 +64,7 @@ All of this is plain deterministic code in [`src/lib/money.ts`](src/lib/money.ts
 | Mode changed | Stored on the leg's destination stop, synced live |
 
 ## Tech stack
-React 19 + TypeScript + Vite · Tailwind CSS v4 · Supabase (Postgres, Row Level Security, anonymous auth, Realtime) · Recharts · Leaflet/OpenStreetMap · Google Gemini API · Vercel (static + 1 serverless function) · Vitest.
+React 19 + TypeScript + Vite · Tailwind CSS v4 · lucide-react icons · Supabase (Postgres, Row Level Security, anonymous auth, Realtime) · Recharts · Leaflet/OpenStreetMap · Google Gemini API · Vercel (static + 1 serverless function) · Vitest.
 
 Open-source libraries and the Vite React template are used as declared boilerplate.
 

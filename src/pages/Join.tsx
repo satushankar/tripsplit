@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
-import { Button, Field, Input } from '../components/ui'
+import { Luggage } from 'lucide-react'
+import { Card, CtaButton, Field, IconCircle, Input } from '../components/ui'
 import { ensureSession, errText, myName, setMyName, supabase } from '../lib/supabase'
 
 export default function Join() {
@@ -21,11 +22,11 @@ export default function Join() {
     } catch (e) { toast.error(errText(e)) } finally { setBusy(false) }
   }
 
-  return <main className="mx-auto max-w-md px-5 py-16 space-y-6">
-    <div className="text-5xl">🧳</div>
-    <h1 className="text-3xl font-extrabold tracking-tight">You're invited to a trip</h1>
+  return <main className="mx-auto max-w-md px-4 py-10"><Card className="space-y-5">
+    <IconCircle icon={Luggage} color="bg-accent" size={64} />
+    <h1 className="text-[30px] leading-tight font-semibold">You're invited to a trip</h1>
     <p className="text-muted">Join code <b className="tracking-widest text-ink">{code.toUpperCase()}</b>. You'll only share costs from the day you join.</p>
     <Field label="Your name"><Input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Neha" autoFocus maxLength={40} /></Field>
-    <Button className="w-full" onClick={join} disabled={busy}>{busy ? 'Joining…' : 'Join trip'}</Button>
-  </main>
+    <CtaButton onClick={join} disabled={busy}>{busy ? 'Joining…' : 'Join trip'}</CtaButton>
+  </Card></main>
 }

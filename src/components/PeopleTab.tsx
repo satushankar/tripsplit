@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { toast } from 'sonner'
-import { Avatar, Button, Card, Field, Input } from './ui'
+import { Share2 } from 'lucide-react'
+import { Avatar, Button, Card, Field, Input, SectionTitle } from './ui'
 import { errText, myName, setMyName, supabase } from '../lib/supabase'
 import { localDay, updateRow } from '../lib/rows'
 import { log } from '../lib/useTrip'
@@ -48,21 +49,22 @@ export default function PeopleTab({ trip, members, meId, activity, reload }: Tab
   }
 
   return <div className="space-y-4">
-    <Card className="space-y-3">
+    <Card className="space-y-3 !bg-accent">
       <div className="flex items-center justify-between">
-        <div><p className="text-xs text-muted">Join code</p><p className="text-2xl font-extrabold tracking-[0.2em]">{trip.join_code}</p></div>
-        <Button onClick={share}>Invite</Button>
+        <div><p className="text-sm">Join code</p><p className="text-[30px] font-semibold tracking-[0.2em]">{trip.join_code}</p></div>
+        <Button onClick={share}><Share2 size={16} strokeWidth={1.75} /> Invite</Button>
       </div>
-      <button className="w-full text-left text-xs text-muted truncate hover:text-ink" onClick={() => navigator.clipboard.writeText(link).then(() => toast.success('Link copied'))}>{link}</button>
+      <button className="w-full text-left text-xs truncate rounded-full bg-card/60 px-3 h-8" onClick={() => navigator.clipboard.writeText(link).then(() => toast.success('Link copied'))}>{link}</button>
     </Card>
 
-    <Card className="!p-0">
-      <ul className="divide-y divide-line">{members.map(m => <li key={m.id} className="p-3">
+    <Card className="!bg-surface !p-4">
+      <SectionTitle>People · {members.length}</SectionTitle>
+      <ul className="space-y-2">{members.map(m => <li key={m.id} className="rounded-[18px] bg-card p-3 shadow-soft">
         <div className="flex items-center gap-3">
           <Avatar name={m.display_name} dim={!!m.left_on} />
           <span className="flex-1 min-w-0">
-            <span className="block font-medium truncate">{m.display_name}{m.id === meId && ' (you)'}
-              {m.role === 'admin' && <span className="ml-1.5 text-[10px] font-bold uppercase text-accent">admin</span>}
+            <span className="block text-[15px] font-medium truncate">{m.display_name}{m.id === meId && ' (you)'}
+              {m.role === 'admin' && <span className="ml-1.5 rounded-full bg-accent px-1.5 py-0.5 text-[10px] align-middle">admin</span>}
               {!m.user_id && <span className="ml-1.5 text-[10px] text-muted">no app</span>}</span>
             <span className="block text-xs text-muted">joined {m.joined_on}{m.left_on ? ` · left ${m.left_on}` : ''}</span>
           </span>
@@ -80,14 +82,14 @@ export default function PeopleTab({ trip, members, meId, activity, reload }: Tab
     </Card>
 
     {isAdmin && trip.status === 'active' && <Card><form onSubmit={addPerson} className="space-y-2">
-      <p className="font-semibold text-sm">Add someone without the app</p>
+      <p className="text-lg font-medium">Add someone without the app</p>
       <div className="flex gap-2"><Input name="name" required placeholder="Name" maxLength={40} />
         <Input name="joined" type="date" required defaultValue={localDay()} className="!w-40" aria-label="Joined on" /></div>
       <Button variant="soft" className="w-full">Add person</Button>
     </form></Card>}
 
     {me && <Card><form onSubmit={saveMe} className="space-y-2">
-      <p className="font-semibold text-sm">Your profile</p>
+      <p className="text-lg font-medium">Your profile</p>
       <Field label="Name"><Input name="name" defaultValue={me.display_name} required maxLength={40} /></Field>
       <Field label="UPI ID (so friends can pay you in one tap)"><Input name="upi" defaultValue={me.upi_id ?? ''} placeholder="name@okbank" /></Field>
       <Button variant="soft" className="w-full">Save</Button>
@@ -99,9 +101,9 @@ export default function PeopleTab({ trip, members, meId, activity, reload }: Tab
         {trip.status === 'active' ? 'Close trip' : 'Reopen'}</Button>
     </Card>}
 
-    <section><h3 className="text-sm font-semibold text-muted mb-2">Activity</h3>
-      <ul className="space-y-1.5">{activity.map(a => <li key={a.id} className="text-sm"><b>{a.actor}</b> {a.text}
-        <span className="text-xs text-muted"> · {new Date(a.created_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span></li>)}</ul>
-    </section>
+    <Card><SectionTitle>Activity</SectionTitle>
+      <ul className="space-y-2.5">{activity.map(a => <li key={a.id} className="text-sm flex gap-2"><Avatar name={a.actor} size={24} /><span><span className="font-medium">{a.actor}</span> {a.text}
+        <span className="text-xs text-muted"> · {new Date(a.created_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span></span></li>)}</ul>
+    </Card>
   </div>
 }

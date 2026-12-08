@@ -1,3 +1,4 @@
+import { BedDouble, Bike, Bus, CarTaxiFront, Footprints, Plane, Receipt, ShoppingBag, Ticket, TrainFront, UtensilsCrossed, type LucideIcon } from 'lucide-react'
 export type Mode = 'car' | 'bus' | 'train' | 'flight' | 'bike' | 'walk'
 export type Category = 'stay' | 'food' | 'transport' | 'activities' | 'shopping' | 'other'
 
@@ -20,13 +21,17 @@ export type ExpenseRow = {
 }
 export type Activity = { id: number; actor: string; text: string; created_at: string }
 
-export const MODES: { id: Mode; label: string; icon: string }[] = [
-  { id: 'car', label: 'Car/Cab', icon: '🚕' }, { id: 'bus', label: 'Bus', icon: '🚌' },
-  { id: 'train', label: 'Train', icon: '🚆' }, { id: 'flight', label: 'Flight', icon: '✈️' },
-  { id: 'bike', label: 'Bike', icon: '🛵' }, { id: 'walk', label: 'Walk', icon: '🚶' },
+type Meta<T> = { id: T; label: string; icon: LucideIcon; color: string } // color = bg class from DESIGN.md pastels
+
+export const MODES: Meta<Mode>[] = [
+  { id: 'car', label: 'Car/Cab', icon: CarTaxiFront, color: 'bg-orange' }, { id: 'bus', label: 'Bus', icon: Bus, color: 'bg-yellow' },
+  { id: 'train', label: 'Train', icon: TrainFront, color: 'bg-teal' }, { id: 'flight', label: 'Flight', icon: Plane, color: 'bg-purple' },
+  { id: 'bike', label: 'Bike', icon: Bike, color: 'bg-pink' }, { id: 'walk', label: 'Walk', icon: Footprints, color: 'bg-grey' },
 ]
-export const CATEGORIES: { id: Category; label: string; icon: string }[] = [
-  { id: 'stay', label: 'Stay', icon: '🏨' }, { id: 'food', label: 'Food', icon: '🍛' },
-  { id: 'transport', label: 'Transport', icon: '🚆' }, { id: 'activities', label: 'Activities', icon: '🎟️' },
-  { id: 'shopping', label: 'Shopping', icon: '🛍️' }, { id: 'other', label: 'Other', icon: '🧾' },
+export const CATEGORIES: Meta<Category>[] = [
+  { id: 'stay', label: 'Stay', icon: BedDouble, color: 'bg-purple' }, { id: 'food', label: 'Food', icon: UtensilsCrossed, color: 'bg-orange' },
+  { id: 'transport', label: 'Transport', icon: TrainFront, color: 'bg-teal' }, { id: 'activities', label: 'Activities', icon: Ticket, color: 'bg-yellow' },
+  { id: 'shopping', label: 'Shopping', icon: ShoppingBag, color: 'bg-pink' }, { id: 'other', label: 'Other', icon: Receipt, color: 'bg-grey' },
 ]
+export const catOf = (id: Category) => CATEGORIES.find(c => c.id === id)!
+export const modeOf = (id: Mode | null) => MODES.find(m => m.id === (id ?? 'car'))!
